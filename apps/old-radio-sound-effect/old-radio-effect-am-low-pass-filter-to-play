@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# Generates small band with some radio stations taken from audio streams, demodulates with AM detector and plays it.
+# Sounds better than 8000 version but needs a bit more cpu time, tested and works fine on Raspberry Pi 2.
+# Samplerate is 16000
+# Replace <STREAM_URL> with any audio stream URL
+
+mkdir -p ./data
+for i in {1..3}; do mkfifo ./data/P$i; done
+mkfifo ./data/iq_output_pipe
+
+ffmpeg -y -v quiet -i "<STREAM_URL>" -f f32le -ac 1 -ar 16000 -filter:a "lowpass=f=3500,adelay=1000|1000" ./data/P1 &
+ffmpeg -y -v quiet -i "<STREAM_URL>" -f f32le -ac 1 -ar 16000 -filter:a "lowpass=f=3500,adelay=1000|1000" ./data/P2 &
+ffmpeg -y -v quiet -i "<STREAM_URL>" -f f32le -ac 1 -ar 16000 -filter:a "lowpass=f=3500,adelay=1100|1100" ./data/P3 &
+
+sleep 1
+
+../../bin/gen noise 1.5e-4 0 16000 \
+    | ../../bin/tx ./data/P1 0e3 2.5e-3 am 16000 1.0 \
+    | ../../bin/tx ./data/P2 -7.1 0.7e-3 am 16000 1.0 \
+    | ../../bin/tx ./data/P3 2.7 1.1e-3 am 16000 1.0 \
+    | ../../bin/demod-am \
+    | ../../bin/filter 2 \
+    | ../../bin/agc 20 \
+    | play -q -V0 -v 200 -r 16000 -t raw -b 32 -c 2 -e float -
+
