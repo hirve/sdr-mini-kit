@@ -10,6 +10,7 @@
 * Generating waterfall image from IQ stream
 * Playing and streaming waterfall as video
 * SSB demodulation
+* Vintage AM radio sound effect, like https://github.com/hirve/old-radio-sound but made with a radio band simulation, that should sound better and closer to real AM radio.
 
 ## Installation
 ### Install dependencies
