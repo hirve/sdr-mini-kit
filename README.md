@@ -32,6 +32,14 @@ You can take IQ stream from sound card stereo input, just make sure ```arecord``
 ### Build C modules
 Open the project root folder and run ```./build```
 
+If you don't want to work directly with receivers, don't install their software, just run the **build** script, there will be the error like:
+```
+./src/sdr.c:1:10: fatal error: SoapySDR/Device.h: No such file or directory
+    1 | #include <SoapySDR/Device.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+```
+It's ok, the rest of modules will compile and work.
+
 ### Starting Icecast
 If you want to use Icecast, go to the **icecast** folder and run ```./start-icecast```, the port is 4625.
 If you want to share the Icecast stream via Internet - don't forget to replace the **hackme** password with some stronger.
